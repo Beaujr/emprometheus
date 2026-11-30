@@ -47,7 +47,7 @@ func (fs *Temporal) Start(ctx context.Context) error {
 		{
 			queue:      inverter.TaskQueue,
 			workflow:   fs.i.Workflow,
-			activities: []interface{}{fs.i.Activity},
+			activities: fs.i.Activities(),
 		}, {
 			queue:      emhass.TaskQueue,
 			workflow:   fs.f.ForecastWorkflow,
