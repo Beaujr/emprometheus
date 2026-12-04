@@ -1,4 +1,4 @@
-name: Autotag and release
+name: Build Migrations
 
 on:
   push:
