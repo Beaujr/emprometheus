@@ -1,7 +1,7 @@
 services:
   emhass:
     container_name: emhass
-    image: ghcr.io/davidusb-geek/emhass:v0.18.11
+    image: ghcr.io/davidusb-geek/emhass:v0.20.0
     volumes:
       - ./emhass_config/share:/share
       - ./emhass_config/data:/data
