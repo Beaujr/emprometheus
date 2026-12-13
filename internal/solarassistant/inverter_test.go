@@ -16,6 +16,10 @@ type fakeclient struct {
 	plant scheduler.ControllablePowerPlant
 }
 
+func (f fakeclient) DeleteRoute(topic string) {
+	return
+}
+
 func (f fakeclient) IsConnected() bool {
 	return true
 }
