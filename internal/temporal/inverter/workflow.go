@@ -10,6 +10,7 @@ import (
 	"github.com/beaujr/emprometheus/internal/scheduler"
 	"github.com/beaujr/emprometheus/internal/store"
 	"go.temporal.io/sdk/client"
+	"go.temporal.io/sdk/temporal"
 
 	"go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/workflow"
@@ -44,6 +45,7 @@ func (i *Inverter) Start(ctx context.Context) error {
 func (i *Inverter) Workflow(ctx workflow.Context, scheduleId, workmodepriority, batteryfirstgridcharge string, soc float64, timestamp string) (string, error) {
 	ao := workflow.ActivityOptions{
 		StartToCloseTimeout: 10 * time.Second,
+		RetryPolicy:         &temporal.RetryPolicy{MaximumAttempts: 2},
 	}
 	ctx = workflow.WithActivityOptions(ctx, ao)
 	logger := workflow.GetLogger(ctx)
@@ -52,7 +54,10 @@ func (i *Inverter) Workflow(ctx workflow.Context, scheduleId, workmodepriority, 
 	if err != nil {
 		return "", err
 	}
-
+	// its its been more than five minutes since schedule
+	if time.Now().After(t.Add(5 * time.Minute)) {
+		return "", errors.New("timed out")
+	}
 	err = workflow.ExecuteActivity(ctx, i.SaveCurrentSOC, t).Get(ctx, nil)
 	if err != nil {
 		logger.Warn("failed to save current SOC", slog.String("scheduleId", scheduleId))
